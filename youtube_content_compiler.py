@@ -13,6 +13,7 @@ Requirements:
 import json
 import os
 import re
+import requests
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
@@ -29,6 +30,11 @@ def create_videos_directory():
     """Create the videos subdirectory if it doesn't exist."""
     videos_dir = Path("videos")
     videos_dir.mkdir(exist_ok=True)
+    
+    # Create thumbnails subdirectory
+    thumbnails_dir = videos_dir / "thumbnails"
+    thumbnails_dir.mkdir(exist_ok=True)
+    
     return videos_dir
 
 
@@ -74,6 +80,45 @@ def extract_theme_from_playlist_name(playlist_name):
             found_themes.append(theme)
     
     return found_themes
+
+
+def download_thumbnail(thumbnail_url, video_id, videos_dir):
+    """Download and save thumbnail image."""
+    try:
+        if not thumbnail_url:
+            return None
+            
+        # Create thumbnails directory path
+        thumbnails_dir = videos_dir / "thumbnails"
+        
+        # Determine file extension from URL
+        if '.jpg' in thumbnail_url.lower():
+            extension = '.jpg'
+        elif '.png' in thumbnail_url.lower():
+            extension = '.png'
+        elif '.webp' in thumbnail_url.lower():
+            extension = '.webp'
+        else:
+            extension = '.jpg'  # Default to jpg
+        
+        # Create filename
+        filename = f"{video_id}-thumbnail{extension}"
+        file_path = thumbnails_dir / filename
+        
+        # Download image
+        response = requests.get(thumbnail_url, timeout=10)
+        response.raise_for_status()
+        
+        # Save image
+        with open(file_path, 'wb') as f:
+            f.write(response.content)
+        
+        print(f"✅ Downloaded thumbnail: {filename}")
+        return filename
+        
+    except Exception as e:
+        print(f"❌ Error downloading thumbnail for {video_id}: {e}")
+        return None
 
 
 def get_youtube_api_key():
@@ -174,16 +219,21 @@ def get_playlist_info(playlist_id, api_key):
         return None
 
 
-def extract_video_data(video_info, category, themes):
+def extract_video_data(video_info, category, themes, videos_dir):
     """Extract video data and format it according to specifications."""
     try:
-        # Get thumbnail URL (prefer medium size)
+        # Get thumbnail URL (prefer medium size, then high, then default)
         thumbnails = video_info.get('thumbnails', {})
         thumbnail_url = ""
         if 'medium' in thumbnails:
             thumbnail_url = thumbnails['medium']['url']
+        elif 'high' in thumbnails:
+            thumbnail_url = thumbnails['high']['url']
         elif 'default' in thumbnails:
             thumbnail_url = thumbnails['default']['url']
+        
+        # Download thumbnail image
+        thumbnail_filename = download_thumbnail(thumbnail_url, video_info.get('id', ''), videos_dir)
         
         video_data = {
             "id": video_info.get("id", ""),
@@ -194,7 +244,7 @@ def extract_video_data(video_info, category, themes):
             "category": category,
             "themes": themes,
             "thumbnail": {
-                "filename": f"{video_info.get('id', '')}-thumbnail.jpg",
+                "filename": thumbnail_filename or f"{video_info.get('id', '')}-thumbnail.jpg",
                 "alt": f"Thumbnail for {video_info.get('title', '')}"
             },
             "tags": video_info.get("tags", []),
@@ -322,7 +372,7 @@ def main():
     updated_count = 0
     
     for video_info in playlist_info.get("videos", []):
-        video_data = extract_video_data(video_info, category, themes)
+        video_data = extract_video_data(video_info, category, themes, videos_dir)
         if video_data:
             # Check if video already exists
             if update_existing_video(existing_videos, video_data):

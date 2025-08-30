@@ -62,7 +62,7 @@ def test_basic_functionality():
         'thumbnails': {'default': {'url': 'https://example.com/thumb.jpg'}}
     }
     
-    video_data = extract_video_data(test_video_info, 'yoga', ['restorative'])
+    video_data = extract_video_data(test_video_info, 'yoga', ['restorative'], videos_dir)
     if video_data:
         print(f"✅ Video data extracted: {video_data['title']}")
         print(f"   ID: {video_data['id']}")
