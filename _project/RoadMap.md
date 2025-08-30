@@ -138,3 +138,6 @@ Some additional formatting notes:
   ```
 
   Create a sub-folder called `affirmations` to store the `affirmations.json` file.
+
+
+  

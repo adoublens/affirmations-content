@@ -55,7 +55,30 @@ Creates `affirmations/affirmations.json` with the structure:
 
 ## YouTube Content Compiler
 
-*Coming soon...*
+### Usage
+
+1. Install required packages: `pip install -r requirements.txt`
+2. Get a YouTube Data API v3 key (see `YOUTUBE_SETUP.md`)
+3. Run the script:
+   ```bash
+   python youtube_content_compiler.py
+   ```
+
+### What it does
+
+- Processes YouTube playlist URLs
+- Extracts video information using YouTube Data API
+- Auto-detects themes (restorative, peaceful, energetic) from playlist names
+- Creates/updates `videos/youtube-videos.json`
+- Handles duplicate videos by merging themes
+- Supports all specified categories: affirmations, bible, yoga, meditation, artsy-creative
+
+### Setup Required
+
+- YouTube Data API v3 key from Google Cloud Console
+- Python packages: google-api-python-client, google-auth-httplib2, google-auth-oauthlib
+
+See `YOUTUBE_SETUP.md` for detailed setup instructions.
 
 ## Requirements
 
@@ -68,11 +91,13 @@ Creates `affirmations/affirmations.json` with the structure:
 ```
 affirmations-content/
 ├── csv_content_compiler.py
-├── youtube_content_compiler.py (coming soon)
+├── youtube_content_compiler.py
 ├── requirements.txt
 ├── README.md
+├── EXECUTION.md
+├── YOUTUBE_SETUP.md
 ├── affirmations/
 │   └── affirmations.json
 └── videos/
-    └── youtube-videos.json (coming soon)
+    └── youtube-videos.json
 ```
